@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "arm_mcp_server": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "--pull=always",
+        "-i",
+        "-v",
+        "${ARM_MCP_PROJECT_ROOT}:/workspace",
+        "-v",
+        "${ARM_MCP_SSH_PRIVATE_KEY}:/run/keys/ssh-key.pem:ro",
+        "-v",
+        "${ARM_MCP_SSH_KNOWN_HOSTS}:/run/keys/known_hosts:ro",
+        "armlimited/arm-mcp:latest"
+      ],
+      "env": {},
+      "timeout": 60000
+    }
+  }
+}
