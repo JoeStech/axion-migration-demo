@@ -4,8 +4,10 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <numeric>
 #include <vector>
 
@@ -13,6 +15,21 @@ namespace {
 
 constexpr std::size_t kElementCount = 1u << 16;
 constexpr int kIterations = 180;
+
+uint32_t float_bits(float value) {
+  uint32_t bits = 0;
+  std::memcpy(&bits, &value, sizeof(bits));
+  return bits;
+}
+
+uint64_t hash_vector(const std::vector<float>& values) {
+  uint64_t hash = 1469598103934665603ull;
+  for (float value : values) {
+    hash ^= static_cast<uint64_t>(float_bits(value));
+    hash *= 1099511628211ull;
+  }
+  return hash;
+}
 
 float preprocess(const std::vector<float>& input, std::vector<float>& output) {
   std::vector<float> scratch(input.size());
@@ -97,5 +114,12 @@ int main() {
   std::cout << std::fixed << std::setprecision(3);
   std::cout << "result=" << aggregate << '\n';
   std::cout << "elapsed_ms=" << elapsed.count() << '\n';
+  std::cout << std::defaultfloat << std::setprecision(std::numeric_limits<float>::max_digits10);
+  std::cout << "result_exact=" << aggregate << '\n';
+  std::cout << std::hex << std::showbase;
+  std::cout << "result_bits=" << float_bits(aggregate) << '\n';
+  std::cout << "processed_hash=" << hash_vector(processed) << '\n';
+  std::cout << "input_hash=" << hash_vector(input) << '\n';
+  std::cout << "weights_hash=" << hash_vector(weights) << '\n';
   return 0;
 }
